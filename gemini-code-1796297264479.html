@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SFDC Case Lifecycle Dashboard Enhancement | Salesforce Lightning</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Salesforce Global Header -->
+  <header class="slds-global-header">
+    <div class="header-left">
+      <div class="slds-cloud-logo" title="Salesforce Lightning">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="#0176D3">
+          <path d="M10.05 5.3a4.3 4.3 0 0 1 3.55-1.88c2.12 0 3.9 1.52 4.26 3.54A3.75 3.75 0 0 1 21 10.67c0 2.07-1.68 3.75-3.75 3.75H6.5A4.5 4.5 0 0 1 6.13 5.44a4.3 4.3 0 0 1 3.92-.14z"/>
+        </svg>
+        <span class="app-launcher-grid">⋮⋮⋮</span>
+        <span class="app-name">Service Console</span>
+      </div>
+      <nav class="slds-context-nav">
+        <a href="#" class="nav-item active">Cases</a>
+        <a href="#" class="nav-item">Accounts</a>
+        <a href="#" class="nav-item">Queues</a>
+        <a href="#" class="nav-item">Reports</a>
+      </nav>
+    </div>
+
+    <!-- Global Search Bar -->
+    <div class="header-search">
+      <div class="search-input-wrap">
+        <span class="search-icon">🔍</span>
+        <input
+          type="text"
+          id="globalSearchInput"
+          placeholder="Search Case Number, Client Code, Mobile, or Email ID..."
+          autocomplete="off"
+        />
+        <button id="clearSearchBtn" class="clear-btn hidden" title="Clear search">✕</button>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <span class="env-pill">PROTOTYPE DEMO</span>
+      <div class="user-avatar" title="Service Supervisor">SS</div>
+    </div>
+  </header>
+
+  <!-- Filter & Case Selector Bar -->
+  <section class="filter-toolbar">
+    <div class="filter-row">
+      <div class="filter-group">
+        <label for="filterTicketType">Ticket Type</label>
+        <select id="filterTicketType">
+          <option value="ALL">All Types</option>
+          <option value="Closure">Closure</option>
+          <option value="Service">Service</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="filterResolutionStatus">Resolution Status</label>
+        <select id="filterResolutionStatus">
+          <option value="ALL">All Resolution Statuses</option>
+          <option value="Awaiting Action">Awaiting Action</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Resolved">Resolved</option>
+          <option value="Rejected">Rejected</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="filterClosureStatus">Closure Status</label>
+        <select id="filterClosureStatus">
+          <option value="ALL">All Closure Statuses</option>
+          <option value="Open">Open</option>
+          <option value="Pending Closure">Pending Closure</option>
+          <option value="Closed">Closed</option>
+          <option value="Reopened">Reopened</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="filterQueue">Queue Name</label>
+        <select id="filterQueue">
+          <option value="ALL">All Queues</option>
+          <option value="Customer Support Queue">Customer Support Queue</option>
+          <option value="Account Closure Queue">Account Closure Queue</option>
+          <option value="Compliance Queue">Compliance Queue</option>
+          <option value="DP Operations Queue">DP Operations Queue</option>
+          <option value="Escalation Desk">Escalation Desk</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="filterDateFrom">From Date</label>
+        <input type="date" id="filterDateFrom" />
+      </div>
+
+      <div class="filter-group">
+        <label for="filterDateTo">To Date</label>
+        <input type="date" id="filterDateTo" />
+      </div>
+
+      <div class="filter-actions">
+        <button id="resetFiltersBtn" class="slds-button slds-button_neutral">Reset Filters</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace Split: Left Case List + Right Case Lifecycle View -->
+  <main class="workspace-container">
+    <!-- Left Sidebar: Matching Cases Queue (10 Demo Records) -->
+    <aside class="case-list-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Case Queue</h2>
+          <p class="subtext"><span id="matchingCount">10</span> tickets found</p>
+        </div>
+        <span class="slds-badge badge-neutral">Live Filter</span>
+      </div>
+      <div id="caseListContainer" class="case-list-scroll">
+        <!-- Populated dynamically by script.js -->
+      </div>
+    </aside>
+
+    <!-- Right Main Area: Complete Case Lifecycle -->
+    <section class="case-detail-workspace" id="caseDetailWorkspace">
+      <!-- Section 1: Lightning Record Highlights Header -->
+      <div class="slds-page-header" id="recordHeader">
+        <div class="page-header-top">
+          <div class="record-title-block">
+            <div class="record-icon">
+              <span>📋</span>
+            </div>
+            <div>
+              <span class="entity-label">CASE LIFECYCLE VIEW</span>
+              <div class="title-and-badges">
+                <h1 id="hdrCaseNumber">CS-2026-00101</h1>
+                <span id="hdrStatusBadge" class="slds-badge badge-resolved">Resolved</span>
+                <span id="hdrReopenFlag" class="slds-badge badge-reopened hidden">↻ Reopened</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="header-quick-actions">
+            <button id="simulateReopenBtn" class="slds-button slds-button_outline-brand">Simulate Reopen</button>
+            <button id="advanceStatusBtn" class="slds-button slds-button_brand">Advance Lifecycle</button>
+          </div>
+        </div>
+
+        <!-- Highlights Panel Fields -->
+        <div class="highlights-grid">
+          <div class="highlight-item">
+            <span class="field-label">Case Number</span>
+            <span class="field-value" id="hlCaseNumber">—</span>
+          </div>
+          <div class="highlight-item">
+            <span class="field-label">Ticket Type</span>
+            <span class="field-value" id="hlTicketType">—</span>
+          </div>
+          <div class="highlight-item">
+            <span class="field-label">Current Status</span>
+            <span class="field-value" id="hlCurrentStatus">—</span>
+          </div>
+          <div class="highlight-item">
+            <span class="field-label">Priority</span>
+            <span class="field-value" id="hlPriority">—</span>
+          </div>
+          <div class="highlight-item">
+            <span class="field-label">Assigned Queue</span>
+            <span class="field-value" id="hlAssignedQueue">—</span>
+          </div>
+          <div class="highlight-item">
+            <span class="field-label">Created Date &amp; Time</span>
+            <span class="field-value" id="hlCreatedDate">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 9: SLA Tracking KPI Cards -->
+      <div class="sla-kpi-grid">
+        <div class="slds-card kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Target Resolution Time</span>
+            <span class="kpi-icon">🎯</span>
+          </div>
+          <div class="kpi-value" id="slaTargetTime">24 Hours</div>
+          <div class="kpi-foot" id="slaPolicyNote">Standard Enterprise SLA Policy</div>
+        </div>
+
+        <div class="slds-card kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Actual Resolution Time</span>
+            <span class="kpi-icon">⏱️</span>
+          </div>
+          <div class="kpi-value" id="slaActualTime">18 Hours</div>
+          <div class="kpi-foot" id="slaElapsedNote">Calculated from creation to resolution</div>
+        </div>
+
+        <div class="slds-card kpi-card" id="slaStatusCard">
+          <div class="kpi-top">
+            <span class="kpi-label">SLA Compliance Status</span>
+            <span class="kpi-icon" id="slaStatusIcon">✅</span>
+          </div>
+          <div class="kpi-value">
+            <span id="slaStatusBadge" class="sla-pill sla-within">Within SLA</span>
+          </div>
+          <div class="kpi-foot" id="slaVarianceNote">6 hours buffer remaining</div>
+        </div>
+      </div>
+
+      <!-- Section 2: Client Information Card (Always visible summary) -->
+      <div class="slds-card">
+        <div class="card-header">
+          <h3>👤 Client Information</h3>
+          <span class="card-meta">Verified Demat &amp; Trading Profile</span>
+        </div>
+        <div class="client-info-grid">
+          <div class="info-field">
+            <span class="field-label">Client Code</span>
+            <span class="field-value code-font" id="clientCode">—</span>
+          </div>
+          <div class="info-field">
+            <span class="field-label">Client Name</span>
+            <span class="field-value" id="clientName">—</span>
+          </div>
+          <div class="info-field">
+            <span class="field-label">Registered Mobile</span>
+            <span class="field-value" id="clientMobile">—</span>
+          </div>
+          <div class="info-
